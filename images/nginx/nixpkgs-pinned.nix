@@ -1,10 +1,10 @@
 rec {
-  owner = "nixos";
+  owner = "ruuda";
   repo = "nixpkgs";
-  commit = "d00708e733dc47417b440d7537b0349f1ee66e22";
-  commit_date = "2026-11-18T15:47:12Z";
+  commit = "4fa15ed4cb3040530b976e559f355b1825073335";
+  commit_date = "2026-11-19T21:07:19Z";
   tarball = fetchTarball {
     url = "https://github.com/${owner}/${repo}/archive/${commit}.tar.gz";
-    sha256 = "sha256-YscEC27N0SJgyzX4zOucKGkSTWUeH//uBrSKWxVLfwc=";
+    sha256 = "sha256-38PjUXdrykzQrK9zysyb4dyKNp6NtZNc6IH8wbYO3Og=";
   };
 }
