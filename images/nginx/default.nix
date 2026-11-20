@@ -10,7 +10,7 @@ let
   pkgs = import pin.tarball {};
   erofs = (import ./../../build-erofs.nix) { inherit pin; };
 
-  libressl = pkgs.libressl_4_3;
+  libressl = pkgs.libressl_4_4;
 
   lightNginx = pkgs.nginxMainline.override {
     # Remove dependency on libgd; It brings in a lot of transitive dependencies
