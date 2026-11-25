@@ -1,27 +1,115 @@
-From d10a91ded33cd2cebb43c489d3fc920471b8083e Mon Sep 17 00:00:00 2001
-From: Ruud van Asseldonk <dev@veniogames.com>
+From 220ed1cbd0927fa490f0954f8be017ce0c2cd7d2 Mon Sep 17 00:00:00 2001
+From: Ruud van Asseldonk <dev@ruuda.nl>
 Date: Fri, 14 Oct 2022 23:46:13 +0200
 Subject: [PATCH] Allow group owner to read certificates
 
 This way, Lego and Nginx can run as different non-root users, but still
 both access the certificates.
 ---
- cmd/setup.go | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ cmd/internal/storage/storage_accounts_test.go       | 4 ++--
+ cmd/internal/storage/storage_certificates_writer.go | 2 +-
+ e2e/accounts_test.go                                | 2 +-
+ e2e/dnschallenge/dns_persist_challenge_test.go      | 4 ++--
+ e2e/eab/eab_test.go                                 | 2 +-
+ providers/dns/acmedns/acmedns.go                    | 2 +-
+ 6 files changed, 8 insertions(+), 8 deletions(-)
 
-diff --git a/cmd/setup.go b/cmd/setup.go
-index b21b6d53..33daef4f 100644
---- a/cmd/setup.go
-+++ b/cmd/setup.go
-@@ -15,7 +15,7 @@ import (
- 	"github.com/urfave/cli/v2"
+diff --git a/cmd/internal/storage/storage_accounts_test.go b/cmd/internal/storage/storage_accounts_test.go
+index a27f7471..988eae8e 100644
+--- a/cmd/internal/storage/storage_accounts_test.go
++++ b/cmd/internal/storage/storage_accounts_test.go
+@@ -159,7 +159,7 @@ func TestAccountsStorage_Get_existingAccount(t *testing.T) {
+ 	privateKey, err := certcrypto.GeneratePrivateKey(keyType)
+ 	require.NoError(t, err)
+ 
+-	err = os.WriteFile(storage.getAccountKeyPath(server, accountID), certcrypto.PEMEncode(privateKey), 0o600)
++	err = os.WriteFile(storage.getAccountKeyPath(server, accountID), certcrypto.PEMEncode(privateKey), 0o640)
+ 	require.NoError(t, err)
+ 
+ 	account, err := storage.Get(server.String(), keyType, "", accountID)
+@@ -243,7 +243,7 @@ func TestAccountsStorage_Get_existingAccount_withoutRegistration(t *testing.T) {
+ 	privateKey, err := certcrypto.GeneratePrivateKey(keyType)
+ 	require.NoError(t, err)
+ 
+-	err = os.WriteFile(storage.getAccountKeyPath(server, accountID), certcrypto.PEMEncode(privateKey), 0o600)
++	err = os.WriteFile(storage.getAccountKeyPath(server, accountID), certcrypto.PEMEncode(privateKey), 0o640)
+ 	require.NoError(t, err)
+ 
+ 	account, err := storage.Get(server.String(), keyType, "", accountID)
+diff --git a/cmd/internal/storage/storage_certificates_writer.go b/cmd/internal/storage/storage_certificates_writer.go
+index 7f1047d3..ca7cd628 100644
+--- a/cmd/internal/storage/storage_certificates_writer.go
++++ b/cmd/internal/storage/storage_certificates_writer.go
+@@ -14,7 +14,7 @@ import (
+ 	"github.com/go-acme/lego/v5/log"
  )
  
 -const filePerm os.FileMode = 0o600
 +const filePerm os.FileMode = 0o640
  
- func setup(ctx *cli.Context, accountsStorage *AccountsStorage) (*Account, *lego.Client) {
- 	keyType := getKeyType(ctx)
+ // SaveOptions contains the options for saving a certificate.
+ type SaveOptions struct {
+diff --git a/e2e/accounts_test.go b/e2e/accounts_test.go
+index a6c74217..3d5cfbce 100644
+--- a/e2e/accounts_test.go
++++ b/e2e/accounts_test.go
+@@ -45,7 +45,7 @@ func TestAccount_Recover(t *testing.T) {
+ 
+ 	privateKeyPath := filepath.Join(t.TempDir(), "foo.key")
+ 
+-	err = os.WriteFile(privateKeyPath, file, 0o600)
++	err = os.WriteFile(privateKeyPath, file, 0o640)
+ 	require.NoError(t, err)
+ 
+ 	// Delete the account directory
+diff --git a/e2e/dnschallenge/dns_persist_challenge_test.go b/e2e/dnschallenge/dns_persist_challenge_test.go
+index cea98e89..a83dbbb3 100644
+--- a/e2e/dnschallenge/dns_persist_challenge_test.go
++++ b/e2e/dnschallenge/dns_persist_challenge_test.go
+@@ -256,7 +256,7 @@ func createCLIAccountState(t *testing.T, email string) string {
+ 	err = os.MkdirAll(accountPathRoot, 0o700)
+ 	require.NoError(t, err)
+ 
+-	err = os.WriteFile(filepath.Join(accountPathRoot, email+".key"), certcrypto.PEMEncode(privateKey), 0o600)
++	err = os.WriteFile(filepath.Join(accountPathRoot, email+".key"), certcrypto.PEMEncode(privateKey), 0o640)
+ 	require.NoError(t, err)
+ 
+ 	accountPath := filepath.Join(accountPathRoot, "account.json")
+@@ -274,7 +274,7 @@ func createCLIAccountState(t *testing.T, email string) string {
+ 	}, "", "\t")
+ 	require.NoError(t, err)
+ 
+-	err = os.WriteFile(accountPath, content, 0o600)
++	err = os.WriteFile(accountPath, content, 0o640)
+ 	require.NoError(t, err)
+ 
+ 	return reg.Location
+diff --git a/e2e/eab/eab_test.go b/e2e/eab/eab_test.go
+index 8d57c60d..12d7ef60 100644
+--- a/e2e/eab/eab_test.go
++++ b/e2e/eab/eab_test.go
+@@ -100,7 +100,7 @@ func TestAccount_Recover(t *testing.T) {
+ 
+ 	privateKeyPath := filepath.Join(t.TempDir(), "foo.key")
+ 
+-	err = os.WriteFile(privateKeyPath, file, 0o600)
++	err = os.WriteFile(privateKeyPath, file, 0o640)
+ 	require.NoError(t, err)
+ 
+ 	// Delete the account directory
+diff --git a/providers/dns/acmedns/acmedns.go b/providers/dns/acmedns/acmedns.go
+index 7dc878e3..e4a07632 100644
+--- a/providers/dns/acmedns/acmedns.go
++++ b/providers/dns/acmedns/acmedns.go
+@@ -200,7 +200,7 @@ func getStorage(config *Config) (goacmedns.Storage, error) {
+ 	}
+ 
+ 	if config.StoragePath != "" {
+-		return storage.NewFile(config.StoragePath, 0o600), nil
++		return storage.NewFile(config.StoragePath, 0o640), nil
+ 	}
+ 
+ 	st, err := internal.NewHTTPStorage(config.StorageBaseURL)
 -- 
-2.38.0
+2.56.1
 
