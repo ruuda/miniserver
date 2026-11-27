@@ -390,7 +390,7 @@ def main() -> None:
                     deploy_image(tmp_path, manifest)
                 gc_store(
                     tmp_path,
-                    max_size_bytes=100_000_000 * len(images),
+                    max_size_bytes=150_000_000 * len(images),
                     subdirs=images,
                 )
 
